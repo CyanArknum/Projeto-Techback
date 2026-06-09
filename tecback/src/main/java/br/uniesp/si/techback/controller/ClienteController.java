@@ -13,6 +13,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -63,5 +64,22 @@ public class ClienteController {
                 "clienteId", id,
                 "assinaturaAtiva", ativa
         ));
+    }
+
+    @GetMapping("/assinatura/inativa")
+    @Operation(summary = "Listar clientes com assinatura inativa", description = "Retorna clientes com assinatura inativa paginados")
+    public Page<Cliente> listarAssinaturasInativas(
+            @RequestParam(defaultValue = "0") @Min(0) int page,
+            @RequestParam(defaultValue = "10") @Min(1) int size) {
+        log.info("Listando clientes com assinatura inativa página {} tamanho {}", page, size);
+        return clienteService.listarClientesComAssinaturaInativa(page, size);
+    }
+
+    @DeleteMapping("/{id}")
+    @Operation(summary = "Deletar cliente", description = "Deleta um cliente pelo ID")
+    public ResponseEntity<Void> deletar(@PathVariable Long id) {
+        log.info("Deletando cliente com ID {}", id);
+        clienteService.deletarCliente(id);
+        return ResponseEntity.noContent().build();
     }
 }

@@ -57,6 +57,20 @@ public class ClienteService {
         return clienteSalvo;
     }
 
+    public Page<Cliente> listarClientesComAssinaturaInativa(int page, int size) {
+        log.info("Buscando clientes com assinatura inativa, página {} tamanho {}", page, size);
+        return clienteRepository.listarClientesComAssinaturaInativa(PageRequest.of(page, size));
+    }
+
+    @Transactional
+    public void deletarCliente(Long clienteId) {
+        log.info("Deletando cliente com ID: {}", clienteId);
+        Cliente cliente = clienteRepository.findById(clienteId)
+                .orElseThrow(() -> new CustomBeanException("Cliente não encontrado com o ID: " + clienteId));
+        clienteRepository.delete(cliente);
+        log.info("Cliente deletado com sucesso. ID: {}", clienteId);
+    }
+
     private void preencherEnderecoPeloCep(Cliente cliente) {
         if (cliente.getCep() == null || cliente.getCep().isBlank()) {
             throw new CustomBeanException("CEP é obrigatório para cadastro do cliente");
